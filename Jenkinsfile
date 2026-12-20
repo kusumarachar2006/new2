@@ -1,10 +1,10 @@
-
 pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5001"
+        REGISTRY = "localhost:5000"
         IMAGE_NAME = "anil-demo-app"
+        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
     }
 
     stages {
@@ -17,25 +17,25 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                sh 'python3 -m py_compile app.py'
+                bat '"%PYTHON%" -m py_compile app.py'
                 echo 'Python application compiled successfully'
             }
         }
 
         stage('3. Build & Tag Docker Image') {
             steps {
-                sh '''
-                    docker build -t $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER .
-                    docker tag $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER $REGISTRY/$IMAGE_NAME:latest
+                bat '''
+                    docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% .
+                    docker tag %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% %REGISTRY%/%IMAGE_NAME%:latest
                 '''
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                sh '''
-                    docker push $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER
-                    docker push $REGISTRY/$IMAGE_NAME:latest
+                bat '''
+                    docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%
+                    docker push %REGISTRY%/%IMAGE_NAME%:latest
                 '''
             }
         }
