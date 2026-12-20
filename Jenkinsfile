@@ -1,0 +1,53 @@
+
+pipeline {
+    agent any
+
+    environment {
+        REGISTRY = "localhost:5001"
+        IMAGE_NAME = "anil-demo-app"
+    }
+
+    stages {
+
+        stage('1. Checkout Code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('2. Application Build & Test') {
+            steps {
+                sh 'python3 -m py_compile app.py'
+                echo 'Python application compiled successfully'
+            }
+        }
+
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                sh '''
+                    docker build -t $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER .
+                    docker tag $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER $REGISTRY/$IMAGE_NAME:latest
+                '''
+            }
+        }
+
+        stage('4. Push Image to Registry') {
+            steps {
+                sh '''
+                    docker push $REGISTRY/$IMAGE_NAME:$BUILD_NUMBER
+                    docker push $REGISTRY/$IMAGE_NAME:latest
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Docker image built and pushed successfully!'
+        }
+
+        failure {
+            echo 'Docker pipeline failed!'
+        }
+    }
+}
